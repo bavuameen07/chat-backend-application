@@ -1,4 +1,5 @@
 import http from 'http';
+import { pathToFileURL } from 'url';
 import { Server } from 'socket.io';
 import { createApp } from './app.js';
 import { env } from './config/env.js';
@@ -111,7 +112,7 @@ export const startServer = async () => {
 };
 
 // Start only when executed directly
-const isDirectRun = process.argv[1] && new URL(import.meta.url).pathname.toLowerCase() === new URL(`file:///${process.argv[1].replace(/\\/g, '/')}`).pathname.toLowerCase();
+const isDirectRun = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 if (isDirectRun) {
   startServer().catch((err) => {
     console.error('Failed to start server:', {
