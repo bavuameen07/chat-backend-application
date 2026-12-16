@@ -62,6 +62,9 @@ Required variables:
 - `RATE_LIMIT_MAX`
 - `AUTH_RATE_LIMIT_WINDOW_MS`
 - `AUTH_RATE_LIMIT_MAX`
+- `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` (password-reset emails; see "Password Reset" below)
+- `FRONTEND_URL` (public frontend origin used in reset links; defaults to `http://localhost:3000`)
+- `PASSWORD_RESET_RATE_LIMIT_WINDOW_MS`, `PASSWORD_RESET_RATE_LIMIT_MAX` (defaults: 15 min / 5)
 
 ### 3. Run locally
 ```bash
@@ -90,9 +93,20 @@ Base URL: `http://localhost:5000/api`
 - `POST /auth/register` - register
 - `POST /auth/login` - login
 - `POST /auth/logout` - logout (JWT blacklist, per-process/in-memory)
+- `POST /auth/forgot-password` - request a password reset email (generic response for unknown accounts and resend cooldown; safe delivery error when sending fails)
+- `POST /auth/reset-password` - reset password with a single-use token (`{ token, password, confirmPassword }`)
 - `GET /auth/me` - current user
 - `PATCH /auth/me` - update profile
 - `GET /auth/users?q=alice&limit=20` - search users
+
+### Password Reset
+Flow: `POST /auth/forgot-password { email }` → the server generates a cryptographically secure token (`crypto.randomBytes(32)`), stores only its SHA-256 hash with a 15-minute expiry, and emails `${FRONTEND_URL}/reset-password?token=<token>` via SMTP (nodemailer) → the reset page posts `POST /auth/reset-password` → the new password is bcrypt-hashed by the User model, the token is cleared (single-use), and JWTs issued before the reset are rejected.
+
+Security properties: plain-text tokens/passwords are never stored or logged; forgot-password returns the same generic message whether or not the email is registered; SMTP failures return a safe error and invalidate the undelivered reset token; issuing a new token invalidates the previous one; a 60-second per-account resend cooldown and a strict IP rate limiter (`PASSWORD_RESET_RATE_LIMIT_*`, default 5 per 15 minutes, applied to both reset endpoints) guard against abuse. SMTP acceptance confirms handoff to the provider, not inbox delivery. Configure and verify the sender domain with your provider, publish its SPF/DKIM (and DMARC) records, and check spam/quarantine folders if recipients cannot find messages.
+
+Required SMTP environment variables (never hardcode credentials): `SMTP_HOST`, `SMTP_PORT` (default `587`), `SMTP_SECURE` (`true`/`false`), `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`, plus `FRONTEND_URL`.
+
+Local development without SMTP: set `MAIL_CAPTURE_FILE=./dev-mail-capture.jsonl` (non-production only) and reset emails are captured as JSON lines to that file instead of being delivered — use it to copy the reset link locally. In production, always configure real SMTP.
 
 ### Conversations
 - `GET /conversations` - list my conversations

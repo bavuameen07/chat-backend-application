@@ -1,0 +1,336 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Group Chat — CHIT CHAT</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#F7F8FC',
+        'surface': '#FFFFFF',
+        'surface-subtle': '#F7F8FC',
+        'surface-hover': '#F2EFFF',
+        'on-surface': '#111827',
+        'on-surface-variant': '#64748B',
+        'primary': '#4F46E5',
+        'on-primary': '#FFFFFF',
+        'muted': '#EEF2FF',
+        'on-muted': '#172554',
+        'deep-brand': '#172554',
+        'on-deep-brand': '#FFFFFF',
+        'accent': '#38BDF8',
+        'on-accent': '#001E2C',
+        'accent-container': '#E3F3FF',
+        'on-accent-container': '#00354A',
+        'success': '#16A34A',
+        'on-success': '#002109',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#003914',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFEDEA',
+        'on-error-container': '#410002',
+        'border': '#E8EAF2',
+        'outline': '#64748B',
+        'outline-variant': '#E8EAF2',
+      },
+      borderRadius: {
+        'xs': '4px',
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+        '4xl': '64px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-1.2px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.8px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+        'message-arrive': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'message-arrive': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'message-arrive': 'cubic-bezier(0.16, 1, 0.3, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- LEFT SIDEBAR (280px, identical shell) -->
+    <aside class="hidden lg:flex w-[280px] shrink-0 border-r border-border bg-background flex-col justify-between min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="p-lg flex flex-col gap-lg">
+        <div class="flex items-center justify-between px-xs">
+          <a href="../landing-page/LandingPage.html" class="inline-flex items-center gap-sm">
+            <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <rect width="32" height="32" rx="9" fill="#4F46E5"></rect>
+              <path d="M9 14.5C9 11.4624 11.4624 9 14.5 9H17.5C20.5376 9 23 11.4624 23 14.5C23 17.5376 20.5376 20 17.5 20H13.5L9.5 23V14.5Z" fill="#FFFFFF"></path>
+              <circle cx="13.5" cy="14.5" r="1.25" fill="#4F46E5"></circle>
+              <circle cx="18.5" cy="14.5" r="1.25" fill="#38BDF8"></circle>
+            </svg>
+            <span class="font-headline text-title-md font-bold tracking-tight text-deep-brand">CHIT CHAT</span>
+          </a>
+        </div>
+
+        <a href="../new-conversation/NewConversation.html" class="w-full inline-flex items-center justify-center gap-sm px-md py-sm rounded bg-primary text-on-primary font-label text-label-lg hover:bg-deep-brand transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit_square</span>
+          <span>New message</span>
+        </a>
+
+        <div class="relative flex items-center">
+          <span aria-hidden="true" class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-md pointer-events-none">search</span>
+          <input type="search" placeholder="Search workspace..." class="w-full pl-2xl pr-md py-sm rounded border border-border bg-surface text-on-surface font-body text-body-sm placeholder:text-on-surface-variant focus:border-primary focus-visible:ring-2 focus-visible:ring-primary focus:outline-none">
+        </div>
+
+        <nav aria-label="Workspace navigation" class="flex flex-col gap-xs">
+          <a href="../main-chat-dashboard/MainChatDashboard.html" class="flex items-center justify-between px-md py-sm rounded text-on-surface-variant hover:bg-surface hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="inline-flex items-center gap-md">
+              <span class="material-symbols-outlined text-[18px]">inbox</span>
+              <span>All messages</span>
+            </span>
+            <span class="font-mono text-mono-sm tabular-nums">4</span>
+          </a>
+          <a href="../main-chat-dashboard/MainChatDashboard.html" class="flex items-center justify-between px-md py-sm rounded text-on-surface-variant hover:bg-surface hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="inline-flex items-center gap-md">
+              <span class="material-symbols-outlined text-[18px]">person</span>
+              <span>Direct messages</span>
+            </span>
+            <span class="font-mono text-mono-sm tabular-nums">3</span>
+          </a>
+          <a href="../group-chat/GroupChat.html" class="flex items-center justify-between px-md py-sm rounded bg-muted text-on-muted font-label text-label-lg transition-colors duration-state-change">
+            <span class="inline-flex items-center gap-md">
+              <span class="material-symbols-outlined text-[18px] text-primary">group</span>
+              <span>Groups</span>
+            </span>
+            <span class="px-sm py-0.5 rounded-full bg-primary text-on-primary font-mono text-mono-sm tabular-nums">1</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-md border-t border-border bg-surface flex items-center justify-between gap-sm">
+        <a href="../profile/Profile.html" class="flex items-center gap-md min-w-0 flex-1 p-xs rounded hover:bg-background">
+          <div class="relative shrink-0">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrANtMiblmjNLNaz3BI_n-scvONMWeSA3oXTr9Whjk6c7nBhE4p8G1vQfGDR6XSuYm7MxYAXIQhRPegeauJB0a5XXEL630lMYLV5HBIxIv7Zn4J_4e3agpULY-TFHqRxZ7TzVhfqNe9CImN5rhtB0lBb4vmh38S5GH_tibKYYahnUEFX2nVCT_pNYkEQ6tI4BOv_IDe9XVpcJBgBw4sCkQFSb-j5lq2-LVxHXuZbVBccvMBKfc4-0Q" alt="Elena Vance" class="w-9 h-9 rounded-full object-cover border border-border">
+            <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-success ring-2 ring-surface"></span>
+          </div>
+          <div class="min-w-0">
+            <p class="font-title text-title-sm text-on-surface truncate">Elena Vance</p>
+            <p class="font-label text-label-sm text-on-surface-variant truncate">Online</p>
+          </div>
+        </a>
+        <a href="../settings/Settings.html" aria-label="Settings" class="w-9 h-9 rounded flex items-center justify-center text-on-surface-variant hover:bg-muted hover:text-primary">
+          <span class="material-symbols-outlined text-[20px]">settings</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- GROUP CHAT AREA -->
+    <main class="flex-1 flex flex-col bg-background min-h-[1024px] min-w-0" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <!-- Group Header -->
+      <header class="h-16 px-xl bg-surface border-b border-border flex items-center justify-between gap-md shrink-0">
+        <div class="flex items-center gap-md min-w-0">
+          <div class="w-10 h-10 rounded-full bg-deep-brand text-on-deep-brand flex items-center justify-center font-title text-title-sm shrink-0">PL</div>
+          <div class="min-w-0">
+            <h1 class="font-title text-title-md text-on-surface truncate">Product Launch &#39;27</h1>
+            <p class="font-label text-label-sm text-on-surface-variant">8 members • 5 online</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-md">
+          <div class="hidden sm:flex -space-x-2">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrANtMiblmjNLNaz3BI_n-scvONMWeSA3oXTr9Whjk6c7nBhE4p8G1vQfGDR6XSuYm7MxYAXIQhRPegeauJB0a5XXEL630lMYLV5HBIxIv7Zn4J_4e3agpULY-TFHqRxZ7TzVhfqNe9CImN5rhtB0lBb4vmh38S5GH_tibKYYahnUEFX2nVCT_pNYkEQ6tI4BOv_IDe9XVpcJBgBw4sCkQFSb-j5lq2-LVxHXuZbVBccvMBKfc4-0Q" alt="Elena" class="w-8 h-8 rounded-full object-cover ring-2 ring-surface">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCnd53NM3tcKo24o4s6b-o9Et7dkLAt8ybt_lnoMzWJn7Z8dly2PIFyRILa8OryU5Pn1gl8qWXt_QQY8rx1allLxJgMGhK-sVbjNePRdTkMi-QhKkLhLoT7XNF70Ty4VhQ_oS5_SABAHZ_FrRvqqzjxrQIguhgQFWbptpNoo0_j-cv_q6DMb4WIRw3bppKoFzGdBwYafBiCmm91pocZCGyejgsutNJdyAHEfhpEeMFXf4Uq5yi6guPJ" alt="Marcus" class="w-8 h-8 rounded-full object-cover ring-2 ring-surface">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAdMvPOpqHkgBym25D3HayWeqS32ZRYaNx-mhmLLNNhn_BbbuAy0W8A5MQRbgjjYnLB2JX30lqyMVJk-UlOKACY2CRyIZJ4JnahHK0lJRQawwQpZjH25PaEROVn1poB5Ph7lz7LVBuord3syZBUg8ESJ3aL5QAlIXc_h0BE-JUxXI7d-yCFzLMT4Qw_IjtVoHkMF4XaG8yu-1ahORXY1PLGQRcy0xuOHO5cEqrpcZwMttwp6qA-" alt="Aria" class="w-8 h-8 rounded-full object-cover ring-2 ring-surface">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAZYHLyPA7pYmK7HHNreY73j01HJNlaBtv57VjbxDgiLn4zA6v1O6trWTzaH8X4V2B6XEJ76vZojM1qe3soAfA3Ypm3CoDZnYdg7jz5-F3gK1yrtAR-67t9p0Q7qUGq01eAnWQftFNuXK5t-amJbmBvbBpAnBp2Lgp_9OBAlU6P_sPINy7fjkOWpfzWAPJx6Pg88XwWFhKCmOAZO3bepIwuNYGX8oOe3WZ2qGJw-cityRWECLTobg" alt="Devon" class="w-8 h-8 rounded-full object-cover ring-2 ring-surface">
+            <span class="w-8 h-8 rounded-full bg-muted text-on-muted font-label text-label-sm flex items-center justify-center ring-2 ring-surface">+4</span>
+          </div>
+          <button type="button" aria-label="Group information" class="w-9 h-9 rounded bg-muted text-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]">info</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="flex-1 flex min-h-0">
+        <!-- Group Message History -->
+        <div class="flex-1 flex flex-col min-w-0">
+          <div class="flex-1 overflow-y-auto p-xl flex flex-col gap-md">
+            <div class="flex items-center justify-center my-sm">
+              <span class="px-md py-xs rounded-full bg-surface border border-border font-label text-label-sm text-on-surface-variant">Today</span>
+            </div>
+
+            <div class="flex items-start gap-sm max-w-[74%]">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBE8IT8ict8wRWMvg9wEpXtvVUAHdv8nEHkm1JAUgAwwE_ex3d2rHAz39KdAWWBJFx11fA6xnYC64IdbfExHCOUKlnTh1ecHlUqGkcbqzgaRH8Uzl03m_ArKUngQsFS8KVCGCltBakvd5dvWkoJBebhY87sWOOJ4A7OJCBP8zkmSSVJO-s40TC0WV8aiJvalgu70XuPtG33Z0D14tRZpSJzTd2pV9b54buQEIjQDwIoaHD3IGCrDw" alt="Sofia Alvarez" class="w-8 h-8 rounded-full object-cover shrink-0 mt-xs">
+              <div class="bg-surface border border-border rounded-lg rounded-tl-xs px-lg py-md shadow-[0_1px_2px_rgba(17,24,39,0.03)]">
+                <p class="font-label text-label-md text-deep-brand mb-xs">Sofia Alvarez</p>
+                <p class="font-body text-body-md text-on-surface">Landing copy is locked in! I&#39;ve updated the headline to &#34;Every conversation starts something.&#34;</p>
+                <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums block mt-xs">9:34 AM</span>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-sm max-w-[74%]">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAZYHLyPA7pYmK7HHNreY73j01HJNlaBtv57VjbxDgiLn4zA6v1O6trWTzaH8X4V2B6XEJ76vZojM1qe3soAfA3Ypm3CoDZnYdg7jz5-F3gK1yrtAR-67t9p0Q7qUGq01eAnWQftFNuXK5t-amJbmBvbBpAnBp2Lgp_9OBAlU6P_sPINy7fjkOWpfzWAPJx6Pg88XwWFhKCmOAZO3bepIwuNYGX8oOe3WZ2qGJw-cityRWECLTobg" alt="Devon Brooks" class="w-8 h-8 rounded-full object-cover shrink-0 mt-xs">
+              <div class="bg-surface border border-border rounded-lg rounded-tl-xs px-lg py-md shadow-[0_1px_2px_rgba(17,24,39,0.03)]">
+                <p class="font-label text-label-md text-deep-brand mb-xs">Devon Brooks</p>
+                <p class="font-body text-body-md text-on-surface">Real-time presence and read receipts are live on staging. Latency is averaging 24ms.</p>
+                <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums block mt-xs">9:41 AM</span>
+              </div>
+            </div>
+
+            <div class="flex items-end justify-end gap-sm self-end max-w-[74%]">
+              <div class="bg-primary text-on-primary rounded-lg rounded-br-xs px-lg py-md shadow-[0_2px_8px_rgba(79,70,229,0.18)]">
+                <p class="font-body text-body-md">Fantastic work everyone. I&#39;ll share the final mobile chat screens right after lunch.</p>
+                <div class="flex items-center justify-end gap-xs mt-xs">
+                  <span class="font-mono text-mono-sm text-on-primary/80 tabular-nums">9:48 AM</span>
+                  <span class="material-symbols-outlined text-[15px] text-accent">done_all</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Group Composer -->
+          <footer class="p-lg bg-surface border-t border-border">
+            <form class="flex items-center gap-sm bg-background border border-border rounded-md px-md py-xs focus-within:bg-surface focus-within:border-primary focus-within:ring-2 focus-within:ring-muted">
+              <button type="button" aria-label="Insert emoji" class="w-9 h-9 rounded flex items-center justify-center text-on-surface-variant hover:text-primary">
+                <span class="material-symbols-outlined text-[20px]">sentiment_satisfied</span>
+              </button>
+              <input type="text" placeholder="Message Product Launch &#39;27..." class="flex-1 border-0 bg-transparent py-sm font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:ring-0">
+              <button type="submit" class="inline-flex items-center justify-center gap-xs px-md py-sm rounded bg-primary text-on-primary font-label text-label-md hover:bg-deep-brand">
+                <span>Send</span>
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">send</span>
+              </button>
+            </form>
+          </footer>
+        </div>
+
+        <!-- Group Information Panel (280px) -->
+        <aside aria-label="Group information" class="hidden md:flex w-[280px] shrink-0 border-l border-border bg-surface p-xl flex-col gap-xl">
+          <div class="flex flex-col items-center text-center gap-sm">
+            <div class="w-16 h-16 rounded-full bg-deep-brand text-on-deep-brand flex items-center justify-center font-headline text-headline-md">PL</div>
+            <div>
+              <h2 class="font-title text-title-lg text-on-surface">Product Launch &#39;27</h2>
+              <p class="font-body text-body-sm text-on-surface-variant mt-xs">Coordinating Q1 public launch across design, engineering, and brand.</p>
+            </div>
+          </div>
+
+          <div class="pt-lg border-t border-border flex flex-col gap-md">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Members (8)</span>
+            </div>
+
+            <ul class="flex flex-col gap-md">
+              <li class="flex items-center gap-md">
+                <div class="relative shrink-0">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrANtMiblmjNLNaz3BI_n-scvONMWeSA3oXTr9Whjk6c7nBhE4p8G1vQfGDR6XSuYm7MxYAXIQhRPegeauJB0a5XXEL630lMYLV5HBIxIv7Zn4J_4e3agpULY-TFHqRxZ7TzVhfqNe9CImN5rhtB0lBb4vmh38S5GH_tibKYYahnUEFX2nVCT_pNYkEQ6tI4BOv_IDe9XVpcJBgBw4sCkQFSb-j5lq2-LVxHXuZbVBccvMBKfc4-0Q" alt="Elena Vance" class="w-9 h-9 rounded-full object-cover">
+                  <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-success ring-2 ring-surface"></span>
+                </div>
+                <div class="min-w-0">
+                  <p class="font-title text-title-sm text-on-surface truncate">Elena Vance (You)</p>
+                  <p class="font-label text-label-sm text-on-surface-variant">Admin</p>
+                </div>
+              </li>
+              <li class="flex items-center gap-md">
+                <div class="relative shrink-0">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrCnd53NM3tcKo24o4s6b-o9Et7dkLAt8ybt_lnoMzWJn7Z8dly2PIFyRILa8OryU5Pn1gl8qWXt_QQY8rx1allLxJgMGhK-sVbjNePRdTkMi-QhKkLhLoT7XNF70Ty4VhQ_oS5_SABAHZ_FrRvqqzjxrQIguhgQFWbptpNoo0_j-cv_q6DMb4WIRw3bppKoFzGdBwYafBiCmm91pocZCGyejgsutNJdyAHEfhpEeMFXf4Uq5yi6guPJ" alt="Marcus Chen" class="w-9 h-9 rounded-full object-cover">
+                  <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-success ring-2 ring-surface"></span>
+                </div>
+                <div class="min-w-0">
+                  <p class="font-title text-title-sm text-on-surface truncate">Marcus Chen</p>
+                  <p class="font-label text-label-sm text-on-surface-variant">Systems Design</p>
+                </div>
+              </li>
+              <li class="flex items-center gap-md">
+                <div class="relative shrink-0">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrAdMvPOpqHkgBym25D3HayWeqS32ZRYaNx-mhmLLNNhn_BbbuAy0W8A5MQRbgjjYnLB2JX30lqyMVJk-UlOKACY2CRyIZJ4JnahHK0lJRQawwQpZjH25PaEROVn1poB5Ph7lz7LVBuord3syZBUg8ESJ3aL5QAlIXc_h0BE-JUxXI7d-yCFzLMT4Qw_IjtVoHkMF4XaG8yu-1ahORXY1PLGQRcy0xuOHO5cEqrpcZwMttwp6qA-" alt="Aria Sato" class="w-9 h-9 rounded-full object-cover">
+                  <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-success ring-2 ring-surface"></span>
+                </div>
+                <div class="min-w-0">
+                  <p class="font-title text-title-sm text-on-surface truncate">Aria Sato</p>
+                  <p class="font-label text-label-sm text-on-surface-variant">Frontend</p>
+                </div>
+              </li>
+              <li class="flex items-center gap-md">
+                <div class="relative shrink-0">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrAZYHLyPA7pYmK7HHNreY73j01HJNlaBtv57VjbxDgiLn4zA6v1O6trWTzaH8X4V2B6XEJ76vZojM1qe3soAfA3Ypm3CoDZnYdg7jz5-F3gK1yrtAR-67t9p0Q7qUGq01eAnWQftFNuXK5t-amJbmBvbBpAnBp2Lgp_9OBAlU6P_sPINy7fjkOWpfzWAPJx6Pg88XwWFhKCmOAZO3bepIwuNYGX8oOe3WZ2qGJw-cityRWECLTobg" alt="Devon Brooks" class="w-9 h-9 rounded-full object-cover">
+                  <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-success ring-2 ring-surface"></span>
+                </div>
+                <div class="min-w-0">
+                  <p class="font-title text-title-sm text-on-surface truncate">Devon Brooks</p>
+                  <p class="font-label text-label-sm text-on-surface-variant">Engineering</p>
+                </div>
+              </li>
+              <li class="flex items-center gap-md">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrBE8IT8ict8wRWMvg9wEpXtvVUAHdv8nEHkm1JAUgAwwE_ex3d2rHAz39KdAWWBJFx11fA6xnYC64IdbfExHCOUKlnTh1ecHlUqGkcbqzgaRH8Uzl03m_ArKUngQsFS8KVCGCltBakvd5dvWkoJBebhY87sWOOJ4A7OJCBP8zkmSSVJO-s40TC0WV8aiJvalgu70XuPtG33Z0D14tRZpSJzTd2pV9b54buQEIjQDwIoaHD3IGCrDw" alt="Sofia Alvarez" class="w-9 h-9 rounded-full object-cover shrink-0">
+                <div class="min-w-0">
+                  <p class="font-title text-title-sm text-on-surface truncate">Sofia Alvarez</p>
+                  <p class="font-label text-label-sm text-on-surface-variant">Brand</p>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+
+</body></html>

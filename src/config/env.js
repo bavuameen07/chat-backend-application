@@ -1,7 +1,12 @@
 import dotenv from 'dotenv';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 
-dotenv.config();
+// Always load the backend project's root .env, even when node is launched
+// with a different current working directory. Existing process env wins.
+const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+dotenv.config({ path: path.join(projectRoot, '.env') });
 
 const emptyToUndefined = (val) => {
   if (val === undefined || val === null) return undefined;
@@ -37,6 +42,44 @@ const envSchema = z.object({
   AUTH_RATE_LIMIT_MAX: z.preprocess(
     emptyToUndefined,
     z.coerce.number().int().positive().default(20)
+  ),
+  // Password reset email (SMTP). All optional so the app still boots without
+  // email configured; forgot-password then fails closed (generic response,
+  // error logged server-side) until SMTP is set up.
+  SMTP_HOST: z.preprocess(emptyToUndefined, z.string().trim().min(1).optional()),
+  SMTP_PORT: z.preprocess(
+    emptyToUndefined,
+    z.coerce.number().int().positive().default(587)
+  ),
+  SMTP_SECURE: z.preprocess(
+    (val) => {
+      if (val === undefined || val === null || (typeof val === 'string' && val.trim() === '')) return false;
+      if (typeof val === 'boolean') return val;
+      return String(val).trim().toLowerCase() === 'true';
+    },
+    z.boolean().default(false)
+  ),
+  SMTP_USER: z.preprocess(emptyToUndefined, z.string().trim().min(1).optional()),
+  SMTP_PASS: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
+  MAIL_FROM: z.preprocess(
+    emptyToUndefined,
+    z.string().trim().min(1).default('CHIT CHAT <no-reply@chitchat.app>')
+  ),
+  // Public frontend origin used to build password-reset links.
+  FRONTEND_URL: z.preprocess(
+    emptyToUndefined,
+    z.string().trim().url().default('http://localhost:3000')
+  ),
+  // Dev-only: when SMTP_HOST is unset and this is set (non-production), reset
+  // emails are captured as JSON lines to this file instead of being delivered.
+  MAIL_CAPTURE_FILE: z.preprocess(emptyToUndefined, z.string().trim().min(1).optional()),
+  PASSWORD_RESET_RATE_LIMIT_WINDOW_MS: z.preprocess(
+    emptyToUndefined,
+    z.coerce.number().int().positive().default(15 * 60 * 1000)
+  ),
+  PASSWORD_RESET_RATE_LIMIT_MAX: z.preprocess(
+    emptyToUndefined,
+    z.coerce.number().int().positive().default(5)
   ),
 });
 

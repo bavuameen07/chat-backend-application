@@ -1,5 +1,5 @@
 import { AppError } from '../utils/AppError.js';
-import { verifyToken } from '../utils/jwt.js';
+import { verifyToken, tokenIssuedBeforePasswordChange } from '../utils/jwt.js';
 import { User } from '../models/User.js';
 import { isTokenBlacklisted } from '../services/tokenBlacklist.service.js';
 
@@ -29,9 +29,15 @@ export const authenticate = async (req, _res, next) => {
       return next(new AppError('Invalid token payload', 401, undefined, 'INVALID_TOKEN'));
     }
 
-    const user = await User.findById(userId);
+    const user = await User.findById(userId).select('+passwordChangedAt');
     if (!user) {
       return next(new AppError('User no longer exists', 401, undefined, 'USER_NOT_FOUND'));
+    }
+
+    if (tokenIssuedBeforePasswordChange(decoded, user)) {
+      return next(
+        new AppError('Password has been changed. Please sign in again.', 401, undefined, 'PASSWORD_CHANGED')
+      );
     }
 
     req.user = user;

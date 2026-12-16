@@ -2,7 +2,7 @@ import http from 'http';
 import { Server } from 'socket.io';
 import { createApp } from './app.js';
 import { env } from './config/env.js';
-import { connectDB, disconnectDB } from './config/db.js';
+import { connectDB, disconnectDB, getMongoStartupErrorMessage } from './config/db.js';
 import { socketAuth } from './sockets/auth.js';
 import { registerSocketHandlers } from './sockets/index.js';
 import { startBlacklistCleanup, stopBlacklistCleanup } from './services/tokenBlacklist.service.js';
@@ -34,6 +34,14 @@ io.use(socketAuth);
 registerSocketHandlers(io);
 
 app.set('io', io);
+
+server.on('error', (err) => {
+  console.error('HTTP server error:', {
+    name: err?.name,
+    code: err?.code,
+    message: err?.message,
+  });
+});
 
 let isShuttingDown = false;
 
@@ -76,14 +84,29 @@ process.on('uncaughtException', (err) => {
 });
 
 export const startServer = async () => {
+  console.log(`Starting server (NODE_ENV=${env.NODE_ENV})...`);
+  console.log('Connecting to database...');
   await connectDB();
+  console.log('Database connection established.');
+
   startBlacklistCleanup();
 
-  return new Promise((resolve) => {
-    server.listen(env.PORT, () => {
-      console.log(`Server listening on port ${env.PORT} (${env.NODE_ENV})`);
+  return new Promise((resolve, reject) => {
+    const onError = (err) => {
+      server.off('listening', onListening);
+      reject(err);
+    };
+    const onListening = () => {
+      server.off('error', onError);
+      const address = server.address();
+      const port = typeof address === 'object' && address ? address.port : env.PORT;
+      console.log(`Server listening on port ${port} (${env.NODE_ENV})`);
       resolve(server);
-    });
+    };
+
+    server.once('error', onError);
+    server.once('listening', onListening);
+    server.listen(env.PORT);
   });
 };
 
@@ -91,7 +114,12 @@ export const startServer = async () => {
 const isDirectRun = process.argv[1] && new URL(import.meta.url).pathname.toLowerCase() === new URL(`file:///${process.argv[1].replace(/\\/g, '/')}`).pathname.toLowerCase();
 if (isDirectRun) {
   startServer().catch((err) => {
-    console.error('Failed to start server:', err);
+    console.error('Failed to start server:', {
+      name: err?.name,
+      code: err?.code,
+      message: getMongoStartupErrorMessage(err),
+    });
+    if (err?.stack) console.error(err.stack);
     process.exit(1);
   });
 }

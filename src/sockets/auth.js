@@ -1,5 +1,5 @@
 import { AppError } from '../utils/AppError.js';
-import { verifyToken } from '../utils/jwt.js';
+import { verifyToken, tokenIssuedBeforePasswordChange } from '../utils/jwt.js';
 import { isTokenBlacklisted } from '../services/tokenBlacklist.service.js';
 import { User } from '../models/User.js';
 
@@ -36,9 +36,13 @@ export const socketAuth = async (socket, next) => {
       return next(new AppError('Invalid token payload', 401, undefined, 'INVALID_TOKEN'));
     }
 
-    const user = await User.findById(userId).select('_id name email avatarUrl');
+    const user = await User.findById(userId).select('_id name email avatarUrl +passwordChangedAt');
     if (!user) {
       return next(new AppError('User not found', 401, undefined, 'USER_NOT_FOUND'));
+    }
+
+    if (tokenIssuedBeforePasswordChange(decoded, user)) {
+      return next(new AppError('Password has been changed. Please sign in again.', 401, undefined, 'PASSWORD_CHANGED'));
     }
 
     socket.data.user = {

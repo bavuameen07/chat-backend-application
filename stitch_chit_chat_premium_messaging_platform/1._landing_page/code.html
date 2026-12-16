@@ -1,0 +1,415 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CHIT CHAT — Good conversations. Better connections.</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#F7F8FC',
+        'surface': '#FFFFFF',
+        'surface-subtle': '#F7F8FC',
+        'surface-hover': '#F2EFFF',
+        'on-surface': '#111827',
+        'on-surface-variant': '#64748B',
+        'primary': '#4F46E5',
+        'on-primary': '#FFFFFF',
+        'muted': '#EEF2FF',
+        'on-muted': '#172554',
+        'deep-brand': '#172554',
+        'on-deep-brand': '#FFFFFF',
+        'accent': '#38BDF8',
+        'on-accent': '#001E2C',
+        'accent-container': '#E3F3FF',
+        'on-accent-container': '#00354A',
+        'success': '#16A34A',
+        'on-success': '#002109',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#003914',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFEDEA',
+        'on-error-container': '#410002',
+        'border': '#E8EAF2',
+        'outline': '#64748B',
+        'outline-variant': '#E8EAF2',
+      },
+      borderRadius: {
+        'xs': '4px',
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+        '4xl': '64px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-1.2px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.8px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+        'message-arrive': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'message-arrive': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'message-arrive': 'cubic-bezier(0.16, 1, 0.3, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .hero-float { animation: floatSlow 6s ease-in-out infinite; }
+  </style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Navigation -->
+    <header class="sticky top-0 z-30 bg-surface/95 border-b border-border">
+      <div class="max-w-[1200px] mx-auto px-lg md:px-xl h-16 flex items-center justify-between gap-lg">
+        <!-- CHIT CHAT Wordmark -->
+        <a href="#top" class="inline-flex items-center gap-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <rect width="32" height="32" rx="9" fill="#4F46E5"></rect>
+            <path d="M9 14.5C9 11.4624 11.4624 9 14.5 9H17.5C20.5376 9 23 11.4624 23 14.5C23 17.5376 20.5376 20 17.5 20H13.5L9.5 23V14.5Z" fill="#FFFFFF"></path>
+            <circle cx="13.5" cy="14.5" r="1.25" fill="#4F46E5"></circle>
+            <circle cx="18.5" cy="14.5" r="1.25" fill="#38BDF8"></circle>
+          </svg>
+          <span class="font-headline text-title-lg tracking-tight text-deep-brand font-bold">CHIT CHAT</span>
+        </a>
+
+        <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-2xl">
+          <a href="#features" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">Features</a>
+          <a href="#about" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">About</a>
+        </nav>
+
+        <div class="flex items-center gap-md">
+          <a href="../login/Login.html" class="font-label text-label-lg text-on-surface hover:text-primary px-md py-sm rounded transition-colors duration-state-change">Sign In</a>
+          <a href="../register/Register.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center px-lg py-sm rounded bg-primary text-on-primary font-label text-label-lg hover:bg-deep-brand transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Get Started</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main id="top" class="flex-1">
+      <!-- Hero Section -->
+      <section class="py-3xl md:py-4xl overflow-hidden">
+        <div class="max-w-[1200px] mx-auto px-lg md:px-xl grid grid-cols-1 lg:grid-cols-12 gap-2xl lg:gap-3xl items-center">
+          <!-- Left Copy -->
+          <div class="lg:col-span-6 flex flex-col gap-xl">
+            <div class="inline-flex items-center gap-sm self-start px-md py-xs rounded-full bg-muted border border-border">
+              <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+              <span class="font-label text-label-md text-on-muted">Good conversations. Better connections.</span>
+            </div>
+
+            <h1 class="font-display text-display-lg-mobile md:text-display-lg text-deep-brand text-balance">
+              Every conversation starts something.
+            </h1>
+
+            <p class="font-body text-body-lg text-on-surface-variant max-w-prose text-pretty">
+              A better place to connect, share ideas, and stay close to the people who matter.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-md pt-xs">
+              <a href="../register/Register.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-sm px-xl py-md rounded bg-primary text-on-primary font-label text-label-lg hover:bg-deep-brand shadow-[0_8px_20px_rgba(79,70,229,0.22)] transition-colors duration-state-change">
+                <span data-design-text-token="label-lg">Get Started</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+              </a>
+              <a href="#features" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center px-xl py-md rounded bg-surface text-on-surface border border-border font-label text-label-lg hover:bg-muted hover:text-on-muted transition-colors duration-state-change">
+                <span data-design-text-token="label-lg">Explore Features</span>
+              </a>
+            </div>
+
+            <div class="flex items-center gap-lg pt-sm">
+              <div class="flex -space-x-2.5">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrANtMiblmjNLNaz3BI_n-scvONMWeSA3oXTr9Whjk6c7nBhE4p8G1vQfGDR6XSuYm7MxYAXIQhRPegeauJB0a5XXEL630lMYLV5HBIxIv7Zn4J_4e3agpULY-TFHqRxZ7TzVhfqNe9CImN5rhtB0lBb4vmh38S5GH_tibKYYahnUEFX2nVCT_pNYkEQ6tI4BOv_IDe9XVpcJBgBw4sCkQFSb-j5lq2-LVxHXuZbVBccvMBKfc4-0Q" alt="Elena Vance" class="w-9 h-9 rounded-full object-cover ring-2 ring-surface">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCnd53NM3tcKo24o4s6b-o9Et7dkLAt8ybt_lnoMzWJn7Z8dly2PIFyRILa8OryU5Pn1gl8qWXt_QQY8rx1allLxJgMGhK-sVbjNePRdTkMi-QhKkLhLoT7XNF70Ty4VhQ_oS5_SABAHZ_FrRvqqzjxrQIguhgQFWbptpNoo0_j-cv_q6DMb4WIRw3bppKoFzGdBwYafBiCmm91pocZCGyejgsutNJdyAHEfhpEeMFXf4Uq5yi6guPJ" alt="Marcus Chen" class="w-9 h-9 rounded-full object-cover ring-2 ring-surface">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrAdMvPOpqHkgBym25D3HayWeqS32ZRYaNx-mhmLLNNhn_BbbuAy0W8A5MQRbgjjYnLB2JX30lqyMVJk-UlOKACY2CRyIZJ4JnahHK0lJRQawwQpZjH25PaEROVn1poB5Ph7lz7LVBuord3syZBUg8ESJ3aL5QAlIXc_h0BE-JUxXI7d-yCFzLMT4Qw_IjtVoHkMF4XaG8yu-1ahORXY1PLGQRcy0xuOHO5cEqrpcZwMttwp6qA-" alt="Aria Sato" class="w-9 h-9 rounded-full object-cover ring-2 ring-surface">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrAZYHLyPA7pYmK7HHNreY73j01HJNlaBtv57VjbxDgiLn4zA6v1O6trWTzaH8X4V2B6XEJ76vZojM1qe3soAfA3Ypm3CoDZnYdg7jz5-F3gK1yrtAR-67t9p0Q7qUGq01eAnWQftFNuXK5t-amJbmBvbBpAnBp2Lgp_9OBAlU6P_sPINy7fjkOWpfzWAPJx6Pg88XwWFhKCmOAZO3bepIwuNYGX8oOe3WZ2qGJw-cityRWECLTobg" alt="Devon Brooks" class="w-9 h-9 rounded-full object-cover ring-2 ring-surface">
+              </div>
+              <p class="font-body text-body-sm text-on-surface-variant">
+                Trusted by 12,000+ modern teams &amp; studios
+              </p>
+            </div>
+          </div>
+
+          <!-- Right 3D Floating Chat Visual -->
+          <div class="lg:col-span-6 relative">
+            <div class="relative bg-muted/60 rounded-xl border border-border p-lg md:p-xl shadow-[0_24px_60px_rgba(23,37,84,0.08)]" style="transform: perspective(1200px) rotateY(-4deg) rotateX(2deg);">
+              <!-- Soft sky-blue & indigo ambient accents -->
+              <div class="absolute -top-6 -right-6 w-28 h-28 rounded-full bg-accent/20 pointer-events-none" aria-hidden="true"></div>
+
+              <!-- Main Chat Card -->
+              <div class="relative bg-surface rounded-lg border border-border shadow-[0_12px_32px_rgba(17,24,39,0.06)] overflow-hidden">
+                <!-- Window Header -->
+                <div class="px-lg py-md border-b border-border flex items-center justify-between">
+                  <div class="flex items-center gap-md">
+                    <div class="relative">
+                      <img src="https://lh3.googleusercontent.com/aida/ALJJyrCnd53NM3tcKo24o4s6b-o9Et7dkLAt8ybt_lnoMzWJn7Z8dly2PIFyRILa8OryU5Pn1gl8qWXt_QQY8rx1allLxJgMGhK-sVbjNePRdTkMi-QhKkLhLoT7XNF70Ty4VhQ_oS5_SABAHZ_FrRvqqzjxrQIguhgQFWbptpNoo0_j-cv_q6DMb4WIRw3bppKoFzGdBwYafBiCmm91pocZCGyejgsutNJdyAHEfhpEeMFXf4Uq5yi6guPJ" alt="Marcus Chen" class="w-9 h-9 rounded-full object-cover">
+                      <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-success ring-2 ring-surface"></span>
+                    </div>
+                    <div>
+                      <p class="font-title text-title-sm text-on-surface">Marcus Chen</p>
+                      <p class="font-label text-label-sm text-on-surface-variant">Active now</p>
+                    </div>
+                  </div>
+                  <span class="px-sm py-xs rounded-full bg-accent-container text-on-accent-container font-label text-label-sm">Direct</span>
+                </div>
+
+                <!-- Thread Messages -->
+                <div class="p-lg flex flex-col gap-md bg-background/50">
+                  <div class="flex items-end gap-sm max-w-[82%]">
+                    <img src="https://lh3.googleusercontent.com/aida/ALJJyrCnd53NM3tcKo24o4s6b-o9Et7dkLAt8ybt_lnoMzWJn7Z8dly2PIFyRILa8OryU5Pn1gl8qWXt_QQY8rx1allLxJgMGhK-sVbjNePRdTkMi-QhKkLhLoT7XNF70Ty4VhQ_oS5_SABAHZ_FrRvqqzjxrQIguhgQFWbptpNoo0_j-cv_q6DMb4WIRw3bppKoFzGdBwYafBiCmm91pocZCGyejgsutNJdyAHEfhpEeMFXf4Uq5yi6guPJ" alt class="w-7 h-7 rounded-full object-cover shrink-0">
+                    <div class="bg-surface border border-border rounded-lg rounded-bl-xs px-md py-sm shadow-[0_1px_2px_rgba(17,24,39,0.03)]">
+                      <p class="font-body text-body-sm text-on-surface">Just shared the updated Q1 launch notes. Ready when you are!</p>
+                      <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums block mt-xs">10:38 AM</span>
+                    </div>
+                  </div>
+
+                  <div class="flex items-end justify-end gap-sm self-end max-w-[82%]">
+                    <div class="bg-primary text-on-primary rounded-lg rounded-br-xs px-md py-sm shadow-[0_4px_12px_rgba(79,70,229,0.2)]">
+                      <p class="font-body text-body-sm">Looks super crisp. Let&#39;s bring Aria and Devon into the thread.</p>
+                      <div class="flex items-center justify-end gap-xs mt-xs">
+                        <span class="font-mono text-mono-sm text-on-primary/80 tabular-nums">10:40 AM</span>
+                        <span class="material-symbols-outlined text-[14px] text-accent" aria-label="Read">done_all</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Typing indicator -->
+                  <div class="flex items-center gap-sm">
+                    <img src="https://lh3.googleusercontent.com/aida/ALJJyrAdMvPOpqHkgBym25D3HayWeqS32ZRYaNx-mhmLLNNhn_BbbuAy0W8A5MQRbgjjYnLB2JX30lqyMVJk-UlOKACY2CRyIZJ4JnahHK0lJRQawwQpZjH25PaEROVn1poB5Ph7lz7LVBuord3syZBUg8ESJ3aL5QAlIXc_h0BE-JUxXI7d-yCFzLMT4Qw_IjtVoHkMF4XaG8yu-1ahORXY1PLGQRcy0xuOHO5cEqrpcZwMttwp6qA-" alt class="w-7 h-7 rounded-full object-cover">
+                    <div class="bg-surface border border-border rounded-full px-md py-xs inline-flex items-center gap-1">
+                      <span class="w-1.5 h-1.5 rounded-full bg-primary/60 animate-bounce"></span>
+                      <span class="w-1.5 h-1.5 rounded-full bg-primary/60 animate-bounce" style="animation-delay: 120ms;"></span>
+                      <span class="w-1.5 h-1.5 rounded-full bg-primary/60 animate-bounce" style="animation-delay: 240ms;"></span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Overlapping Floating Message Card -->
+              <div class="hero-float hidden sm:flex items-center gap-md bg-surface rounded-md border border-border p-md shadow-[0_14px_34px_rgba(23,37,84,0.12)] absolute -bottom-5 -left-6 max-w-[260px]">
+                <div class="w-9 h-9 rounded-full bg-muted text-primary flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[18px]">bolt</span>
+                </div>
+                <div>
+                  <p class="font-title text-title-sm text-on-surface">Delivered in 24ms</p>
+                  <p class="font-body text-body-sm text-on-surface-variant">End-to-end synced</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Real-time Messaging Features -->
+      <section id="features" class="py-3xl md:py-4xl bg-surface border-t border-b border-border">
+        <div class="max-w-[1200px] mx-auto px-lg md:px-xl">
+          <div class="max-w-xl mb-2xl">
+            <h2 class="font-display text-display-md-mobile md:text-display-md text-deep-brand mb-md text-balance">
+              Built for focus, speed, and human warmth.
+            </h2>
+            <p class="font-body text-body-lg text-on-surface-variant text-pretty">
+              Every detail in CHIT CHAT is engineered to keep conversations effortless—whether you are messaging one teammate or coordinating a whole studio.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-xl items-stretch">
+            <article class="bg-background rounded-md border border-border p-xl flex flex-col gap-md">
+              <div class="w-10 h-10 rounded bg-muted text-primary flex items-center justify-center">
+                <span class="material-symbols-outlined text-[20px]">bolt</span>
+              </div>
+              <h3 class="font-title text-title-lg text-on-surface">Real-time presence</h3>
+              <p class="font-body text-body-md text-on-surface-variant">
+                See who is online, live typing indicators, and instant read receipts without refreshing or waiting.
+              </p>
+            </article>
+
+            <article class="bg-background rounded-md border border-border p-xl flex flex-col gap-md">
+              <div class="w-10 h-10 rounded bg-accent-container text-on-accent-container flex items-center justify-center">
+                <span class="material-symbols-outlined text-[20px]">forum</span>
+              </div>
+              <h3 class="font-title text-title-lg text-on-surface">Structured group spaces</h3>
+              <p class="font-body text-body-md text-on-surface-variant">
+                Keep project discussions, member rosters, and conversation search organized in one calm three-panel view.
+              </p>
+            </article>
+
+            <article class="bg-background rounded-md border border-border p-xl flex flex-col gap-md">
+              <div class="w-10 h-10 rounded bg-success-container text-on-success-container flex items-center justify-center">
+                <span class="material-symbols-outlined text-[20px]">verified_user</span>
+              </div>
+              <h3 class="font-title text-title-lg text-on-surface">Private by default</h3>
+              <p class="font-body text-body-md text-on-surface-variant">
+                Granular online-status controls, encrypted transport, and zero ad-tracking across every device.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Group Conversation Preview & Product Showcase -->
+      <section id="about" class="py-3xl md:py-4xl">
+        <div class="max-w-[1200px] mx-auto px-lg md:px-xl grid grid-cols-1 lg:grid-cols-12 gap-2xl items-center">
+          <div class="lg:col-span-5 flex flex-col gap-lg">
+            <h2 class="font-display text-display-md-mobile md:text-display-md text-deep-brand text-balance">
+              Group conversations that never feel noisy.
+            </h2>
+            <p class="font-body text-body-lg text-on-surface-variant text-pretty">
+              Switch effortlessly between direct messages and focused group channels with clean date separators, unread filters, and instant people search.
+            </p>
+            <ul class="flex flex-col gap-md pt-xs">
+              <li class="flex items-center gap-md font-body text-body-md text-on-surface">
+                <span class="material-symbols-outlined text-[20px] text-primary">check_circle</span>
+                <span>Three-panel desktop layout &amp; fluid mobile view</span>
+              </li>
+              <li class="flex items-center gap-md font-body text-body-md text-on-surface">
+                <span class="material-symbols-outlined text-[20px] text-primary">check_circle</span>
+                <span>Instant search across people and message history</span>
+              </li>
+              <li class="flex items-center gap-md font-body text-body-md text-on-surface">
+                <span class="material-symbols-outlined text-[20px] text-primary">check_circle</span>
+                <span>Clear member directory and group info drawer</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="lg:col-span-7">
+            <div class="bg-surface rounded-lg border border-border p-xl shadow-[0_12px_32px_rgba(23,37,84,0.06)]">
+              <div class="flex items-center justify-between pb-lg border-b border-border">
+                <div class="flex items-center gap-md">
+                  <div class="w-11 h-11 rounded-full bg-deep-brand text-on-deep-brand flex items-center justify-center font-title text-title-sm">PL</div>
+                  <div>
+                    <p class="font-title text-title-md text-on-surface">Product Launch &#39;27</p>
+                    <p class="font-body text-body-sm text-on-surface-variant">8 members • 5 online</p>
+                  </div>
+                </div>
+                <div class="flex -space-x-2">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrANtMiblmjNLNaz3BI_n-scvONMWeSA3oXTr9Whjk6c7nBhE4p8G1vQfGDR6XSuYm7MxYAXIQhRPegeauJB0a5XXEL630lMYLV5HBIxIv7Zn4J_4e3agpULY-TFHqRxZ7TzVhfqNe9CImN5rhtB0lBb4vmh38S5GH_tibKYYahnUEFX2nVCT_pNYkEQ6tI4BOv_IDe9XVpcJBgBw4sCkQFSb-j5lq2-LVxHXuZbVBccvMBKfc4-0Q" alt class="w-8 h-8 rounded-full object-cover ring-2 ring-surface">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrCnd53NM3tcKo24o4s6b-o9Et7dkLAt8ybt_lnoMzWJn7Z8dly2PIFyRILa8OryU5Pn1gl8qWXt_QQY8rx1allLxJgMGhK-sVbjNePRdTkMi-QhKkLhLoT7XNF70Ty4VhQ_oS5_SABAHZ_FrRvqqzjxrQIguhgQFWbptpNoo0_j-cv_q6DMb4WIRw3bppKoFzGdBwYafBiCmm91pocZCGyejgsutNJdyAHEfhpEeMFXf4Uq5yi6guPJ" alt class="w-8 h-8 rounded-full object-cover ring-2 ring-surface">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrBE8IT8ict8wRWMvg9wEpXtvVUAHdv8nEHkm1JAUgAwwE_ex3d2rHAz39KdAWWBJFx11fA6xnYC64IdbfExHCOUKlnTh1ecHlUqGkcbqzgaRH8Uzl03m_ArKUngQsFS8KVCGCltBakvd5dvWkoJBebhY87sWOOJ4A7OJCBP8zkmSSVJO-s40TC0WV8aiJvalgu70XuPtG33Z0D14tRZpSJzTd2pV9b54buQEIjQDwIoaHD3IGCrDw" alt class="w-8 h-8 rounded-full object-cover ring-2 ring-surface">
+                </div>
+              </div>
+              <div class="pt-lg flex flex-col gap-md">
+                <div class="flex items-start gap-md">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrBE8IT8ict8wRWMvg9wEpXtvVUAHdv8nEHkm1JAUgAwwE_ex3d2rHAz39KdAWWBJFx11fA6xnYC64IdbfExHCOUKlnTh1ecHlUqGkcbqzgaRH8Uzl03m_ArKUngQsFS8KVCGCltBakvd5dvWkoJBebhY87sWOOJ4A7OJCBP8zkmSSVJO-s40TC0WV8aiJvalgu70XuPtG33Z0D14tRZpSJzTd2pV9b54buQEIjQDwIoaHD3IGCrDw" alt="Sofia Alvarez" class="w-8 h-8 rounded-full object-cover shrink-0">
+                  <div class="bg-background border border-border rounded-lg rounded-tl-xs px-md py-sm">
+                    <p class="font-label text-label-md text-deep-brand mb-xs">Sofia Alvarez</p>
+                    <p class="font-body text-body-sm text-on-surface">Landing page copy is finalized. Love how calm the typography feels.</p>
+                  </div>
+                </div>
+                <div class="flex items-start gap-md">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrAZYHLyPA7pYmK7HHNreY73j01HJNlaBtv57VjbxDgiLn4zA6v1O6trWTzaH8X4V2B6XEJ76vZojM1qe3soAfA3Ypm3CoDZnYdg7jz5-F3gK1yrtAR-67t9p0Q7qUGq01eAnWQftFNuXK5t-amJbmBvbBpAnBp2Lgp_9OBAlU6P_sPINy7fjkOWpfzWAPJx6Pg88XwWFhKCmOAZO3bepIwuNYGX8oOe3WZ2qGJw-cityRWECLTobg" alt="Devon Brooks" class="w-8 h-8 rounded-full object-cover shrink-0">
+                  <div class="bg-background border border-border rounded-lg rounded-tl-xs px-md py-sm">
+                    <p class="font-label text-label-md text-deep-brand mb-xs">Devon Brooks</p>
+                    <p class="font-body text-body-sm text-on-surface">WebSocket sync is holding steady at 99.99% uptime in staging.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Privacy & Reliability Banner + Final CTA -->
+      <section class="py-3xl md:py-4xl bg-deep-brand text-on-deep-brand">
+        <div class="max-w-[1200px] mx-auto px-lg md:px-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-2xl">
+          <div class="max-w-xl flex flex-col gap-md">
+            <p class="font-label text-label-md text-accent uppercase tracking-wider">Privacy &amp; Reliability</p>
+            <h2 class="font-display text-display-md-mobile md:text-display-md text-on-deep-brand text-balance">
+              Good conversations. Better connections.
+            </h2>
+            <p class="font-body text-body-lg text-on-deep-brand/80 text-pretty">
+              Start messaging with your team and friends in seconds. No clutter, no distractions.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-md shrink-0">
+            <a href="../register/Register.html" class="inline-flex items-center justify-center px-xl py-md rounded bg-primary text-on-primary font-label text-label-lg hover:bg-surface hover:text-deep-brand transition-colors duration-state-change">
+              Create Free Account
+            </a>
+            <a href="../main-chat-dashboard/MainChatDashboard.html" class="inline-flex items-center justify-center px-xl py-md rounded border border-on-deep-brand/25 text-on-deep-brand font-label text-label-lg hover:bg-on-deep-brand/10 transition-colors duration-state-change">
+              Preview Dashboard
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-surface border-t border-border py-xl">
+      <div class="max-w-[1200px] mx-auto px-lg md:px-xl flex flex-col sm:flex-row items-center justify-between gap-md">
+        <div class="flex items-center gap-sm">
+          <span class="font-headline text-title-sm text-deep-brand font-bold">CHIT CHAT</span>
+          <span class="font-body text-body-sm text-on-surface-variant">— Good conversations. Better connections.</span>
+        </div>
+        <div class="flex items-center gap-xl font-body text-body-sm text-on-surface-variant">
+          <a href="#features" class="hover:text-on-surface">Features</a>
+          <a href="#about" class="hover:text-on-surface">About</a>
+          <a href="../login/Login.html" class="hover:text-on-surface">Sign In</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+
+</body></html>
