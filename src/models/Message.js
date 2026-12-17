@@ -15,6 +15,15 @@ const readReceiptSchema = new mongoose.Schema(
   { _id: false }
 );
 
+const reactionSchema = new mongoose.Schema(
+  {
+    emoji: { type: String, required: true },
+    user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+    createdAt: { type: Date, default: Date.now },
+  },
+  { _id: false }
+);
+
 const messageSchema = new mongoose.Schema(
   {
     conversation: {
@@ -50,6 +59,10 @@ const messageSchema = new mongoose.Schema(
     ],
     readBy: {
       type: [readReceiptSchema],
+      default: [],
+    },
+    reactions: {
+      type: [reactionSchema],
       default: [],
     },
     deletedFor: [

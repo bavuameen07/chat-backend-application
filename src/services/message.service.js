@@ -2,12 +2,15 @@ import { AppError } from '../utils/AppError.js';
 import { Conversation } from '../models/Conversation.js';
 import { Message } from '../models/Message.js';
 import { assertConversationMember } from './conversation.service.js';
-import { sameId } from '../utils/objectId.js';
+import { isValidObjectId, sameId } from '../utils/objectId.js';
+
+export const REACTION_EMOJIS = ['❤️', '😂', '😮', '😢', '🔥', '👍'];
 
 const populateMessage = (query) =>
   query
     .populate('sender', 'name email avatarUrl')
-    .populate('readBy.user', 'name email avatarUrl');
+    .populate('readBy.user', 'name email avatarUrl')
+    .populate('reactions.user', 'name email avatarUrl');
 
 export const createMessage = async ({ conversationId, senderId, text, type = 'text', attachments = [] }) => {
   const conversation = await assertConversationMember(conversationId, senderId);
@@ -145,6 +148,40 @@ export const deleteMessageForUser = async ({ messageId, userId, mode = 'me' }) =
     await message.save();
   }
   return { deletedFor: String(userId), messageId: String(message._id) };
+};
+
+export const setMessageReaction = async ({ messageId, userId, emoji, action }) => {
+  if (!isValidObjectId(messageId)) {
+    throw new AppError('Invalid message id', 400, undefined, 'INVALID_ID');
+  }
+  if (!REACTION_EMOJIS.includes(emoji)) {
+    throw new AppError('Unsupported reaction emoji', 400, undefined, 'INVALID_REACTION');
+  }
+  if (!['add', 'remove'].includes(action)) {
+    throw new AppError('Reaction action must be add or remove', 400, undefined, 'INVALID_REACTION_ACTION');
+  }
+
+  const message = await Message.findById(messageId).select('conversation deletedFor isDeletedForEveryone');
+  if (!message) throw new AppError('Message not found', 404, undefined, 'MESSAGE_NOT_FOUND');
+  await assertConversationMember(message.conversation, userId);
+  if (message.isDeletedForEveryone || (message.deletedFor || []).some(id => sameId(id, userId))) {
+    throw new AppError('Message not found', 404, undefined, 'MESSAGE_NOT_FOUND');
+  }
+
+  const selector = action === 'add'
+    ? { _id: message._id, reactions: { $not: { $elemMatch: { emoji, user: userId } } } }
+    : { _id: message._id, reactions: { $elemMatch: { emoji, user: userId } } };
+  const update = action === 'add'
+    ? { $push: { reactions: { emoji, user: userId, createdAt: new Date() } } }
+    : { $pull: { reactions: { emoji, user: userId } } };
+
+  const result = await Message.updateOne(selector, update);
+  const updatedMessage = await populateMessage(Message.findById(message._id));
+  return {
+    message: updatedMessage,
+    action,
+    changed: (result.modifiedCount ?? result.nModified ?? 0) > 0,
+  };
 };
 
 export const getMessageByIdForUser = async ({ messageId, userId }) => {

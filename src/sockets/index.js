@@ -123,6 +123,34 @@ export const registerSocketHandlers = (io) => {
       }
     });
 
+    const updateReaction = async (action, payload = {}, ack) => {
+      try {
+        const result = await messageService.setMessageReaction({
+          messageId: String(payload.messageId || ''),
+          userId,
+          emoji: payload.emoji,
+          action,
+        });
+        const conversationId = String(result.message.conversation?._id || result.message.conversation);
+        const data = {
+          messageId: String(result.message._id),
+          conversationId,
+          reactions: result.message.reactions,
+          emoji: payload.emoji,
+          action,
+          userId,
+        };
+        io.to(`conversation:${conversationId}`).emit('message:reaction:updated', data);
+        if (typeof ack === 'function') ack({ success: true, data });
+      } catch (err) {
+        emitSocketError(socket, 'message:error', err);
+        if (typeof ack === 'function') ack({ success: false, message: err.message, code: err.code });
+      }
+    };
+
+    socket.on('message:reaction:add', (payload = {}, ack) => updateReaction('add', payload, ack));
+    socket.on('message:reaction:remove', (payload = {}, ack) => updateReaction('remove', payload, ack));
+
     socket.on('typing:start', async (payload = {}) => {
       try {
         const conversationId = String(payload.conversationId || '');

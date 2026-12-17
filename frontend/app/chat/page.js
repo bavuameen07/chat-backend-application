@@ -1,10 +1,12 @@
 ﻿'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { AnimatePresence } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { ConversationColumn, ConversationInfo, conversationTitle, MessageFeed, otherParticipant, GroupDialog } from '../../components/ChatPanels';
 import Avatar from '../../components/Avatar';
 import WorkspaceSidebar from '../../components/WorkspaceSidebar';
+import EmojiPicker from '../../components/EmojiPicker';
 import { api, getToken, json } from '../../lib/api';
 import { createSocket } from '../../lib/socket';
 import { getPreferences, notifyIncomingMessage } from '../../lib/preferences';
@@ -39,12 +41,14 @@ export default function ChatPage() {
   const [groupMembers, setGroupMembers] = useState([]);
   const [creatingGroup, setCreatingGroup] = useState(false);
   const [messageError, setMessageError] = useState('');
+  const inputRef = useRef(null);
   const socketRef = useRef(null);
   const activeRef = useRef(null);
   const conversationsRef = useRef([]);
   const joinedRoomsRef = useRef(new Set());
   const pendingJoinsRef = useRef(new Map());
   const incomingMessageRef = useRef(null);
+  const reactionUpdateRef = useRef(null);
   const hasConnectedRef = useRef(false);
   const tailRef = useRef(null);
   const listRef = useRef(null);
@@ -178,15 +182,23 @@ export default function ChatPage() {
       });
     };
     incomingMessageRef.current = incoming;
+    const applyReactionUpdate = payload => {
+      if (!payload?.messageId || !Array.isArray(payload.reactions)) return;
+      const messageId = String(payload.messageId);
+      if (idOf(activeRef.current) === String(payload.conversationId)) {
+        setMessages(previous => previous.map(message => idOf(message) === messageId ? { ...message, reactions: payload.reactions } : message));
+      }
+    };
+    reactionUpdateRef.current = applyReactionUpdate;
     const onTyping = payload => { if (idOf(activeRef.current)===String(payload.conversationId)&&idOf(payload.user)!==idOf(user)) setTyping(payload.user); };
     const offTyping = payload => { if (idOf(activeRef.current)===String(payload.conversationId)) setTyping(null); };
     const presence = ({userId,isOnline,lastSeen}) => setConversations(previous=>previous.map(conversation=>({...conversation,participants:(conversation.participants||[]).map(person=>idOf(person)===String(userId)?{...person,isOnline,lastSeen}:person)})));
     const read = ({conversationId,userId:reader,readAt}) => { if(idOf(activeRef.current)===String(conversationId)) setMessages(previous=>previous.map(message=>idOf(message.sender)===idOf(user)?{...message,readBy:[...(message.readBy||[]).filter(item=>idOf(item.user)!==String(reader)),{user:reader,readAt}]}:message)); };
     const deleted = ({messageId,conversationId}) => { if(idOf(activeRef.current)===String(conversationId)) setMessages(previous=>previous.map(message=>idOf(message)===String(messageId)?{...message,isDeletedForEveryone:true,text:''}:message)); };
     const socketError = payload => { socketDebug('server:error'); toast.error(payload?.message || 'Realtime action failed'); };
-    socket.on('connect',connect); socket.on('connect_error',reconnecting); socket.on('disconnect',disconnected); socket.on('message:new',incoming); socket.on('typing:start',onTyping); socket.on('typing:stop',offTyping); socket.on('user:presence',presence); socket.on('message:read',read); socket.on('message:deleted',deleted); socket.on('message:error',socketError); socket.on('conversation:error',socketError);
+    socket.on('connect',connect); socket.on('connect_error',reconnecting); socket.on('disconnect',disconnected); socket.on('message:new',incoming); socket.on('message:reaction:updated',applyReactionUpdate); socket.on('typing:start',onTyping); socket.on('typing:stop',offTyping); socket.on('user:presence',presence); socket.on('message:read',read); socket.on('message:deleted',deleted); socket.on('message:error',socketError); socket.on('conversation:error',socketError);
     if(socket.connected)connect();
-    return()=>{socket.off('connect',connect);socket.off('connect_error',reconnecting);socket.off('disconnect',disconnected);socket.off('message:new',incoming);socket.off('typing:start',onTyping);socket.off('typing:stop',offTyping);socket.off('user:presence',presence);socket.off('message:read',read);socket.off('message:deleted',deleted);socket.off('message:error',socketError);socket.off('conversation:error',socketError);socket.disconnect();socketRef.current=null;joinedRoomsRef.current.clear();pendingJoinsRef.current.clear();incomingMessageRef.current=null;clearTimeout(typingTimer.current);};
+    return()=>{socket.off('connect',connect);socket.off('connect_error',reconnecting);socket.off('disconnect',disconnected);socket.off('message:new',incoming);socket.off('message:reaction:updated',applyReactionUpdate);socket.off('typing:start',onTyping);socket.off('typing:stop',offTyping);socket.off('user:presence',presence);socket.off('message:read',read);socket.off('message:deleted',deleted);socket.off('message:error',socketError);socket.off('conversation:error',socketError);socket.disconnect();socketRef.current=null;joinedRoomsRef.current.clear();pendingJoinsRef.current.clear();incomingMessageRef.current=null;reactionUpdateRef.current=null;clearTimeout(typingTimer.current);};
   },[user,loadConversations,joinLoadedConversations]);
 
   useEffect(() => { if(messages.length) tailRef.current?.scrollIntoView({behavior:'smooth',block:'end'}); },[messages.length,active]);
@@ -206,6 +218,34 @@ export default function ChatPage() {
       try { const response=await api(`/conversations/${idOf(active)}/messages`,json('POST',{text:value})); const message=response.data.message; incomingMessageRef.current?.({conversationId:idOf(active),message}); }
       catch(error){setText(value);setMessageError(error.message);}
     }
+  }
+  async function toggleReaction(message, emoji) {
+    const exists = (message.reactions || []).some(reaction => reaction.emoji === emoji && idOf(reaction.user) === idOf(user));
+    const action = exists ? 'remove' : 'add';
+    const payload = { messageId: idOf(message), emoji };
+    if (socketRef.current?.connected) {
+      socketRef.current.timeout(8000).emit(`message:reaction:${action}`, payload, (timeoutError, ack) => {
+        if (timeoutError) { toast.error('Reaction could not be confirmed. Please try again.'); return; }
+        if (!ack?.success) return;
+        reactionUpdateRef.current?.(ack.data);
+      });
+      return;
+    }
+    try {
+      const response = await api(`/messages/${idOf(message)}/reactions`, json('PUT', { ...payload, action }));
+      reactionUpdateRef.current?.(response.data);
+    } catch (error) { toast.error(error.message); }
+  }
+  function insertEmoji(emoji) {
+    const input = inputRef.current;
+    const start = input?.selectionStart ?? text.length;
+    const end = input?.selectionEnd ?? text.length;
+    const next = `${text.slice(0, start)}${emoji}${text.slice(end)}`;
+    changeText(next);
+    requestAnimationFrame(() => {
+      inputRef.current?.focus();
+      inputRef.current?.setSelectionRange(start + emoji.length, start + emoji.length);
+    });
   }
   function changeText(value) { setText(value); if(!active)return; socketRef.current?.emit('typing:start',{conversationId:idOf(active)}); clearTimeout(typingTimer.current); typingTimer.current=setTimeout(()=>socketRef.current?.emit('typing:stop',{conversationId:idOf(active)}),1400); }
   async function loadOlder() {
@@ -251,10 +291,10 @@ export default function ChatPage() {
       </header>
       {active?<div className="flex min-h-0 flex-1">
         <div className="flex min-w-0 flex-1 flex-col">
-          <div ref={listRef} className="message-stream flex min-h-0 flex-1 flex-col overflow-y-auto"><MessageFeed messages={messages} user={user} group={active.type==='group'} contact={contact} loading={loadingMessages} hasMore={hasMore} onLoadOlder={loadOlder} typing={typing} onDelete={deleteMessage} compact={compact}/><div ref={tailRef}/></div>
-          <footer className="shrink-0 border-t border-border bg-surface p-lg"><form onSubmit={sendMessage} className="flex items-center gap-sm rounded-md border border-border bg-background px-md py-xs transition-colors duration-state-change focus-within:border-primary focus-within:bg-surface focus-within:ring-2 focus-within:ring-muted"><button type="button" onClick={()=>setShowEmoji(value=>!value)} aria-label="Insert emoji" className="flex h-9 w-9 shrink-0 items-center justify-center rounded text-on-surface-variant transition-colors duration-state-change hover:text-primary"><span className="material-symbols-outlined text-[20px]">sentiment_satisfied</span></button><textarea value={text} onChange={event=>changeText(event.target.value)} onKeyDown={event=>{if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage(event);}}} rows={1} placeholder={`Write a message to ${conversationTitle(active,user)}...`} aria-label="Message input" className="min-h-10 max-h-32 flex-1 resize-y border-0 bg-transparent py-sm font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:ring-0"/><button type="submit" disabled={!text.trim()} aria-label="Send message" className="inline-flex min-h-10 items-center justify-center gap-xs rounded bg-primary px-md py-sm font-label text-label-md text-on-primary transition-colors duration-state-change hover:bg-deep-brand disabled:cursor-not-allowed disabled:opacity-45"><span className="hidden sm:inline">Send</span><span className="material-symbols-outlined text-[16px]">send</span></button></form>
+          <div ref={listRef} className="message-stream flex min-h-0 flex-1 flex-col overflow-y-auto"><MessageFeed messages={messages} user={user} group={active.type==='group'} contact={contact} loading={loadingMessages} hasMore={hasMore} onLoadOlder={loadOlder} typing={typing} onDelete={deleteMessage} onReact={toggleReaction} compact={compact}/><div ref={tailRef}/></div>
+          <footer className="shrink-0 border-t border-border bg-surface p-lg"><form onSubmit={sendMessage} className="flex items-center gap-sm rounded-md border border-border bg-background px-md py-xs transition-colors duration-state-change focus-within:border-primary focus-within:bg-surface focus-within:ring-2 focus-within:ring-muted"><button data-emoji-picker-toggle type="button" onClick={()=>setShowEmoji(value=>!value)} aria-label="Insert emoji" aria-expanded={showEmoji} className={`flex h-9 w-9 shrink-0 items-center justify-center rounded transition-colors duration-state-change ${showEmoji?'bg-muted text-primary':'text-on-surface-variant hover:text-primary'}`}><span className="material-symbols-outlined text-[20px]">sentiment_satisfied</span></button><textarea ref={inputRef} value={text} onChange={event=>changeText(event.target.value)} onKeyDown={event=>{if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage(event);}}} rows={1} placeholder={`Write a message to ${conversationTitle(active,user)}...`} aria-label="Message input" className="min-h-10 max-h-32 flex-1 resize-y border-0 bg-transparent py-sm font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:ring-0"/><button type="submit" disabled={!text.trim()} aria-label="Send message" className="inline-flex min-h-10 items-center justify-center gap-xs rounded bg-primary px-md py-sm font-label text-label-md text-on-primary transition-colors duration-state-change hover:bg-deep-brand disabled:cursor-not-allowed disabled:opacity-45"><span className="hidden sm:inline">Send</span><span className="material-symbols-outlined text-[16px]">send</span></button></form>
             {messageError&&<p role="alert" className="mt-xs font-body text-body-sm text-error">{messageError}</p>}
-            <div className="relative flex items-center justify-between pt-xs"><span className="font-label text-[10px] text-on-surface-variant">Enter to send Â· Shift+Enter for a new line</span><span className="font-label text-[10px] text-on-surface-variant">{socketStatus==='connected'?'Live sync enabled':'Messages send when reconnected'}</span>{showEmoji&&<div className="absolute bottom-8 left-0 z-10 grid grid-cols-6 rounded-md border border-border bg-surface p-xs shadow-[0_12px_32px_rgba(23,37,84,0.12)]">{['âœ¨','ðŸ™‚','ðŸ˜‚','â¤ï¸','ðŸ™Œ','ðŸ”¥','ðŸ˜Š','ðŸ¥¹','ðŸ‘‹','ðŸŽ‰','ðŸ’œ','â˜€ï¸'].map(emoji=><button key={emoji} type="button" onClick={()=>setText(value=>value+emoji)} className="flex h-9 w-9 items-center justify-center rounded text-lg hover:bg-muted">{emoji}</button>)}</div>}</div>
+            <div className="relative flex items-center justify-between pt-xs"><span className="font-label text-[10px] text-on-surface-variant">Enter to send Â· Shift+Enter for a new line</span><span className="font-label text-[10px] text-on-surface-variant">{socketStatus==='connected'?'Live sync enabled':'Messages send when reconnected'}</span><AnimatePresence>{showEmoji&&<EmojiPicker onSelect={insertEmoji} onClose={()=>setShowEmoji(false)}/>}</AnimatePresence></div>
           </footer>
         </div>
         {infoOpen&&<ConversationInfo conversation={active} user={user} contact={contact} isAdmin={isAdmin} onLeave={leaveGroup} onRemove={removeMember} onAdd={addMember}/>}

@@ -172,3 +172,58 @@ test('Messages: send, list with pagination, read receipts, delete for me/everyon
   assert.equal(delEveryone.status, 200);
   assert.equal(delEveryone.body.data.result.isDeletedForEveryone, true);
 });
+
+test('Message reactions persist, deduplicate per user, support removal, and enforce membership', async () => {
+  const a = await register('ReactionSender');
+  const b = await register('ReactionMember');
+  const outsider = await register('ReactionOutsider');
+  const conversation = await request(app)
+    .post('/api/conversations/direct')
+    .set('Authorization', `Bearer ${a.token}`)
+    .send({ participantId: b.user._id });
+  const conversationId = conversation.body.data.conversation._id;
+  const sent = await request(app)
+    .post(`/api/conversations/${conversationId}/messages`)
+    .set('Authorization', `Bearer ${a.token}`)
+    .send({ text: 'Many emojis: 🥹✨🔥❤️' });
+  assert.equal(sent.status, 201);
+  assert.equal(sent.body.data.message.text, 'Many emojis: 🥹✨🔥❤️');
+  const messageId = sent.body.data.message._id;
+  const reactionUrl = `/api/messages/${messageId}/reactions`;
+  const react = (token, action, emoji = '❤️') => request(app)
+    .put(reactionUrl)
+    .set('Authorization', `Bearer ${token}`)
+    .send({ action, emoji });
+
+  const addedA = await react(a.token, 'add');
+  assert.equal(addedA.status, 200);
+  assert.equal(addedA.body.data.reactions.length, 1);
+  assert.equal(addedA.body.data.reactions[0].user._id, a.user._id);
+
+  const duplicateA = await react(a.token, 'add');
+  assert.equal(duplicateA.status, 200);
+  assert.equal(duplicateA.body.data.reactions.length, 1);
+
+  const addedB = await react(b.token, 'add');
+  assert.equal(addedB.status, 200);
+  assert.equal(addedB.body.data.reactions.length, 2);
+
+  const denied = await react(outsider.token, 'add', '😂');
+  assert.equal(denied.status, 403);
+  const invalid = await react(a.token, 'add', '🧁');
+  assert.equal(invalid.status, 400);
+
+  const removedA = await react(a.token, 'remove');
+  assert.equal(removedA.status, 200);
+  assert.equal(removedA.body.data.reactions.length, 1);
+  assert.equal(removedA.body.data.reactions[0].user._id, b.user._id);
+
+  const history = await request(app)
+    .get(`/api/conversations/${conversationId}/messages?limit=10`)
+    .set('Authorization', `Bearer ${b.token}`);
+  assert.equal(history.status, 200);
+  const persisted = history.body.data.messages.find(message => message._id === messageId);
+  assert.equal(persisted.reactions.length, 1);
+  assert.equal(persisted.reactions[0].emoji, '❤️');
+  assert.equal(persisted.reactions[0].user._id, b.user._id);
+});

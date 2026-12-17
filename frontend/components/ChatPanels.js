@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useState } from 'react';
 import Avatar from './Avatar';
 import { api } from '../lib/api';
+import { quickReactions } from '../lib/emojiData';
 
 const idOf = value => String(value?._id || value || '');
 export const otherParticipant = (conversation, user) => (conversation?.participants || []).find(person => idOf(person) !== idOf(user)) || conversation?.participants?.[0];
@@ -57,7 +58,7 @@ function conversationStamp(value) {
   return date.toLocaleDateString([], {weekday:'short'});
 }
 
-export function MessageFeed({ messages, user, group, contact, loading, hasMore, onLoadOlder, typing, onDelete, compact }) {
+export function MessageFeed({ messages, user, group, contact, loading, hasMore, onLoadOlder, typing, onDelete, onReact, compact }) {
   let previousDay = '';
   return <div className={`flex min-h-0 flex-col gap-md ${compact?'p-md':'p-xl'}`}>
     {hasMore&&<div className="flex justify-center"><button type="button" onClick={onLoadOlder} className="rounded border border-border bg-surface px-md py-xs font-label text-label-sm text-on-surface-variant hover:bg-muted">Load earlier messages</button></div>}
@@ -75,12 +76,44 @@ export function MessageFeed({ messages, user, group, contact, loading, hasMore, 
             {!mine&&group&&<p className="mb-xs font-label text-label-md text-deep-brand">{sender?.name||'Member'}</p>}
             <p className={`whitespace-pre-wrap break-words font-body text-body-md ${message.isDeletedForEveryone?'italic opacity-70':''}`}>{message.isDeletedForEveryone?'This message was deleted':message.text}</p>
             <div className={`mt-xs flex items-center justify-end gap-xs font-mono text-mono-sm tabular-nums ${mine?'text-white/80':'text-on-surface-variant'}`}><span>{new Date(message.createdAt).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}</span>{mine&&<span className="material-symbols-outlined text-[15px] text-accent" aria-label={(message.readBy||[]).some(receipt=>idOf(receipt.user)!==idOf(user))?'Read':'Sent'}>{(message.readBy||[]).some(receipt=>idOf(receipt.user)!==idOf(user))?'done_all':'done'}</span>}</div>
-            <span className="absolute -top-8 right-1 hidden gap-1 rounded border border-border bg-surface p-1 shadow-sm group-hover:inline-flex"><button type="button" title="Delete for me" onClick={()=>onDelete(message,'me')} className="flex h-6 w-6 items-center justify-center rounded text-on-surface-variant hover:bg-error-container hover:text-error"><span className="material-symbols-outlined text-[16px]">delete</span></button>{mine&&!message.isDeletedForEveryone&&<button type="button" title="Delete for everyone" onClick={()=>onDelete(message,'everyone')} className="flex h-6 w-6 items-center justify-center rounded text-on-surface-variant hover:bg-error-container hover:text-error"><span className="material-symbols-outlined text-[16px]">delete_forever</span></button>}</span>
+            {!message.isDeletedForEveryone&&message.reactions?.length>0&&<ReactionPills reactions={message.reactions} user={user} onReact={emoji=>onReact(message,emoji)}/>}
+            <div className="absolute -top-9 right-1 flex items-center gap-1 rounded-xl border border-border bg-surface p-1 shadow-md opacity-100 transition-opacity md:pointer-events-none md:opacity-0 md:group-hover:pointer-events-auto md:group-hover:opacity-100 md:group-focus-within:pointer-events-auto md:group-focus-within:opacity-100">
+              {!message.isDeletedForEveryone&&<MessageReactionMenu message={message} onReact={onReact}/>}
+              <button type="button" title="Delete for me" aria-label="Delete message for me" onClick={()=>onDelete(message,'me')} className="flex h-8 w-8 items-center justify-center rounded-lg text-on-surface-variant transition-colors hover:bg-error-container hover:text-error"><span className="material-symbols-outlined text-[17px]">delete</span></button>{mine&&!message.isDeletedForEveryone&&<button type="button" title="Delete for everyone" aria-label="Delete message for everyone" onClick={()=>onDelete(message,'everyone')} className="flex h-8 w-8 items-center justify-center rounded-lg text-on-surface-variant transition-colors hover:bg-error-container hover:text-error"><span className="material-symbols-outlined text-[17px]">delete_forever</span></button>}
+            </div>
           </div>
         </motion.div>
       </div>;
     })}
     {typing&&<div className="flex items-center gap-sm pt-xs"><Avatar user={typing} size={32}/><div className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-md py-sm">{[0,1,2].map(index=><i key={index} className="typing-dot h-1.5 w-1.5 rounded-full bg-primary/70"/>)}</div><span className="font-body text-body-sm text-on-surface-variant">{typing.name} is typing</span></div>}
+  </div>;
+}
+
+function ReactionPills({ reactions, user, onReact }) {
+  const groups = new Map();
+  reactions.forEach(reaction => {
+    const group = groups.get(reaction.emoji) || { emoji: reaction.emoji, users: [] };
+    group.users.push(reaction.user);
+    groups.set(reaction.emoji, group);
+  });
+  return <div role="group" className="mt-sm flex flex-wrap justify-end gap-xs" aria-label="Message reactions">
+    {[...groups.values()].map(group => {
+      const selected = group.users.some(person => idOf(person) === idOf(user));
+      const names = group.users.map(person => person?.name || 'Member').join(', ');
+      return <motion.button key={group.emoji} type="button" onClick={() => onReact(group.emoji)} title={`${names} reacted`} aria-label={`${group.emoji}, ${group.users.length} reaction${group.users.length === 1 ? '' : 's'}${selected ? ', you reacted' : ''}. Toggle reaction.`} aria-pressed={selected} whileTap={{ scale: 0.86 }} className={`inline-flex min-h-8 items-center gap-1.5 rounded-full border px-2.5 text-sm shadow-sm transition-colors ${selected ? 'border-primary bg-primary/10 text-primary ring-1 ring-primary/20' : 'border-border bg-surface text-on-surface hover:border-primary/50 hover:bg-muted'}`}>
+        <span>{group.emoji}</span><span className="font-label text-[11px] tabular-nums">{group.users.length}</span>
+      </motion.button>;
+    })}
+  </div>;
+}
+
+function MessageReactionMenu({ message, onReact }) {
+  const [open, setOpen] = useState(false);
+  return <div className="relative">
+    <button type="button" title="Add a reaction" aria-label="Add a reaction" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(value => !value)} className="flex h-8 w-8 items-center justify-center rounded-lg text-on-surface-variant transition-colors hover:bg-muted hover:text-primary"><span className="material-symbols-outlined text-[18px]">add_reaction</span></button>
+    <AnimatePresence>{open&&<motion.div role="menu" aria-label="Quick reactions" initial={{opacity:0,y:5,scale:.96}} animate={{opacity:1,y:0,scale:1}} exit={{opacity:0,y:4,scale:.97}} transition={{duration:.12}} className="absolute right-0 top-full z-30 mt-2 flex gap-1 rounded-xl border border-border bg-surface p-1.5 shadow-lg">
+      {quickReactions.map(emoji=><motion.button key={emoji} role="menuitem" type="button" onClick={()=>{onReact(message,emoji);setOpen(false);}} aria-label={`React with ${emoji}`} whileHover={{scale:1.15}} whileTap={{scale:.88}} className="flex h-9 w-9 items-center justify-center rounded-lg text-xl transition-colors hover:bg-muted">{emoji}</motion.button>)}
+    </motion.div>}</AnimatePresence>
   </div>;
 }
 

@@ -10,5 +10,6 @@ router.get('/conversations/:conversationId/messages', ...messageController.listM
 router.post('/conversations/:conversationId/messages', ...messageController.sendMessage);
 router.post('/conversations/:conversationId/read', ...messageController.markRead);
 router.delete('/messages/:messageId', ...messageController.deleteMessage);
+router.put('/messages/:messageId/reactions', ...messageController.setReaction);
 
 export default router;

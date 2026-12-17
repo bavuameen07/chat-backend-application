@@ -35,6 +35,14 @@ export const deleteMessageSchema = {
   }),
 };
 
+export const setReactionSchema = {
+  params: z.object({ messageId: objectIdSchema }),
+  body: z.object({
+    emoji: z.enum(messageService.REACTION_EMOJIS),
+    action: z.enum(['add', 'remove']),
+  }),
+};
+
 export const sendMessage = [
   validate(sendMessageSchema),
   asyncHandler(async (req, res) => {
@@ -122,5 +130,29 @@ export const deleteMessage = [
     }
 
     return sendSuccess(res, { message: 'Message deleted', data: { result } });
+  }),
+];
+
+export const setReaction = [
+  validate(setReactionSchema),
+  asyncHandler(async (req, res) => {
+    const result = await messageService.setMessageReaction({
+      messageId: req.params.messageId,
+      userId: req.user._id,
+      emoji: req.body.emoji,
+      action: req.body.action,
+    });
+    const conversationId = String(result.message.conversation?._id || result.message.conversation);
+    const data = {
+      messageId: String(result.message._id),
+      conversationId,
+      reactions: result.message.reactions,
+      emoji: req.body.emoji,
+      action: result.action,
+      userId: String(req.user._id),
+    };
+    const io = req.app.get('io');
+    if (io) io.to(`conversation:${conversationId}`).emit('message:reaction:updated', data);
+    return sendSuccess(res, { message: 'Reaction updated', data });
   }),
 ];
