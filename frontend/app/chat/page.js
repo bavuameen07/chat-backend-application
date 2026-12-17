@@ -11,6 +11,9 @@ import { getPreferences, notifyIncomingMessage } from '../../lib/preferences';
 import { useAuth } from '../../context/AuthContext';
 
 const idOf = value => String(value?._id || value || '');
+const socketDebug = (event, details = {}) => {
+  if (process.env.NODE_ENV !== 'production') console.debug(`[chat:socket] ${event}`, details);
+};
 
 export default function ChatPage() {
   const { user, ready } = useAuth();
@@ -39,6 +42,10 @@ export default function ChatPage() {
   const socketRef = useRef(null);
   const activeRef = useRef(null);
   const conversationsRef = useRef([]);
+  const joinedRoomsRef = useRef(new Set());
+  const pendingJoinsRef = useRef(new Map());
+  const incomingMessageRef = useRef(null);
+  const hasConnectedRef = useRef(false);
   const tailRef = useRef(null);
   const listRef = useRef(null);
   const typingTimer = useRef(null);
@@ -57,25 +64,62 @@ export default function ChatPage() {
     return()=>{window.removeEventListener('chit-chat:navigate-filter',onFilter);window.removeEventListener('chit-chat:open-conversation',onOpen);};
   }, []);
 
-  const loadConversations = useCallback(async () => {
-    try { const response = await api('/conversations'); const items = response.data.conversations || []; setConversations(items); return items; }
-    catch (error) { toast.error(error.message); return []; }
+  const joinConversation = useCallback((conversationId, reason) => {
+    const id = String(conversationId || '');
+    const socket = socketRef.current;
+    if (!id || !socket?.connected || joinedRoomsRef.current.has(id) || pendingJoinsRef.current.has(id)) return;
+    const request = Symbol();
+    pendingJoinsRef.current.set(id, request);
+    socketDebug('room:join:requested', { reason });
+    socket.timeout(8000).emit('conversation:join', { conversationId: id }, (timeoutError, ack) => {
+      if (pendingJoinsRef.current.get(id) !== request) return;
+      pendingJoinsRef.current.delete(id);
+      if (timeoutError) {
+        socketDebug('room:join:ack-timeout', { reason });
+        if (idOf(activeRef.current) === id) toast.error('Realtime connection could not join this conversation. It will retry after reconnecting.');
+        return;
+      }
+      if (!ack?.success) {
+        socketDebug('room:join:rejected', { reason, code: ack?.code || 'UNKNOWN' });
+        return;
+      }
+      joinedRoomsRef.current.add(id);
+      socketDebug('room:join:acknowledged', { reason });
+    });
   }, []);
+  const joinLoadedConversations = useCallback(reason => {
+    const roomIds = new Set(conversationsRef.current.map(item => idOf(item)));
+    if (activeRef.current) roomIds.add(idOf(activeRef.current));
+    roomIds.forEach(conversationId => joinConversation(conversationId, reason));
+  }, [joinConversation]);
+
+  const loadConversations = useCallback(async () => {
+    try {
+      const response = await api('/conversations');
+      const items = response.data.conversations || [];
+      conversationsRef.current = items;
+      setConversations(items);
+      items.forEach(conversation => joinConversation(idOf(conversation), 'conversations-loaded'));
+      return items;
+    }
+    catch (error) { toast.error(error.message); return []; }
+  }, [joinConversation]);
   const openConversation = useCallback(async conversation => {
     setActive(conversation); activeRef.current = conversation;
     setUnread(previous => { const next = new Set(previous); next.delete(idOf(conversation)); return next; });
     setMobileChat(true); setInfoOpen(conversation.type === 'group'); setMessages([]); setCursor(null); setHasMore(false); setTyping(null); setMessageError('');
-    socketRef.current?.emit('conversation:join', { conversationId: idOf(conversation) });
+    joinConversation(idOf(conversation), 'conversation-opened');
     socketRef.current?.emit('message:read', { conversationId: idOf(conversation) });
     setLoadingMessages(true);
     try {
       const response = await api(`/conversations/${idOf(conversation)}/messages?limit=30`);
+      if (idOf(activeRef.current) !== idOf(conversation)) return;
       const history = response.data.messages || [];
       setMessages(previous => { const combined = new Map([...history,...previous].map(message => [idOf(message),message])); return [...combined.values()].sort((a,b)=>new Date(a.createdAt)-new Date(b.createdAt)); });
       setCursor(response.meta?.nextCursor || null); setHasMore(Boolean(response.meta?.hasMore));
     } catch (error) { toast.error(error.message); }
     finally { setLoadingMessages(false); }
-  }, []);
+  }, [joinConversation]);
 
   useEffect(() => {
     if (!ready) return;
@@ -96,31 +140,54 @@ export default function ChatPage() {
     if (!socket) { setSocketStatus('disconnected'); return; }
     const connect = () => {
       setSocketStatus('connected');
-      const rooms = new Set(conversationsRef.current.map(item => idOf(item)));
-      if (activeRef.current) rooms.add(idOf(activeRef.current));
-      rooms.forEach(conversationId => socket.emit('conversation:join',{conversationId}));
+      const reconnected = hasConnectedRef.current;
+      hasConnectedRef.current = true;
+      socketDebug('connected', { reconnected });
+      joinLoadedConversations(reconnected ? 'socket-reconnected' : 'socket-connected');
     };
-    const reconnecting = () => setSocketStatus('reconnecting');
-    const disconnected = () => setSocketStatus('disconnected');
-    const incoming = ({conversationId,message}) => {
+    const reconnecting = error => { setSocketStatus('reconnecting'); socketDebug('connection:error', { message: error?.message || 'unknown' }); };
+    const disconnected = reason => {
+      setSocketStatus('disconnected');
+      joinedRoomsRef.current.clear();
+      pendingJoinsRef.current.clear();
+      socketDebug('disconnected', { reason });
+    };
+    const incoming = ({conversationId,message} = {}) => {
       if (!message) return;
       const id = String(conversationId || idOf(message.conversation));
-      const conversation = conversationsRef.current.find(item => idOf(item) === id);
-      if (!conversation) { loadConversations(); return; }
-      setConversations(previous => [{...conversation,lastMessage:message,lastMessageAt:message.createdAt},...previous.filter(item=>idOf(item)!==id)]);
-      if (idOf(activeRef.current) === id) setMessages(previous => previous.some(item=>idOf(item)===idOf(message))?previous:[...previous,message]);
-      else if (idOf(message.sender) !== idOf(user)) { setUnread(previous=>new Set(previous).add(id)); notifyIncomingMessage({title:conversationTitle(conversation,user),message}); }
+      socketDebug('message:new:received');
+      const applyMessage = conversation => {
+        if (conversation) setConversations(previous => {
+          const current = previous.find(item => idOf(item) === id) || conversation;
+          return [{...current,lastMessage:message,lastMessageAt:message.createdAt},...previous.filter(item=>idOf(item)!==id)];
+        });
+        if (idOf(activeRef.current) === id) {
+          setMessages(previous => previous.some(item=>idOf(item)===idOf(message))?previous:[...previous,message].sort((a,b)=>new Date(a.createdAt)-new Date(b.createdAt)));
+        } else if (idOf(message.sender) !== idOf(user)) {
+          setUnread(previous=>new Set(previous).add(id));
+          if (conversation) notifyIncomingMessage({title:conversationTitle(conversation,user),message});
+        }
+      };
+      const conversation = conversationsRef.current.find(item => idOf(item) === id)
+        || (idOf(activeRef.current) === id ? activeRef.current : null);
+      if (conversation) applyMessage(conversation);
+      else loadConversations().then(items => {
+        const loadedConversation = items.find(item => idOf(item) === id);
+        if (loadedConversation) applyMessage(loadedConversation);
+        else socketDebug('message:conversation-not-in-list');
+      });
     };
+    incomingMessageRef.current = incoming;
     const onTyping = payload => { if (idOf(activeRef.current)===String(payload.conversationId)&&idOf(payload.user)!==idOf(user)) setTyping(payload.user); };
     const offTyping = payload => { if (idOf(activeRef.current)===String(payload.conversationId)) setTyping(null); };
     const presence = ({userId,isOnline,lastSeen}) => setConversations(previous=>previous.map(conversation=>({...conversation,participants:(conversation.participants||[]).map(person=>idOf(person)===String(userId)?{...person,isOnline,lastSeen}:person)})));
     const read = ({conversationId,userId:reader,readAt}) => { if(idOf(activeRef.current)===String(conversationId)) setMessages(previous=>previous.map(message=>idOf(message.sender)===idOf(user)?{...message,readBy:[...(message.readBy||[]).filter(item=>idOf(item.user)!==String(reader)),{user:reader,readAt}]}:message)); };
     const deleted = ({messageId,conversationId}) => { if(idOf(activeRef.current)===String(conversationId)) setMessages(previous=>previous.map(message=>idOf(message)===String(messageId)?{...message,isDeletedForEveryone:true,text:''}:message)); };
-    const socketError = payload => toast.error(payload?.message || 'Realtime action failed');
+    const socketError = payload => { socketDebug('server:error'); toast.error(payload?.message || 'Realtime action failed'); };
     socket.on('connect',connect); socket.on('connect_error',reconnecting); socket.on('disconnect',disconnected); socket.on('message:new',incoming); socket.on('typing:start',onTyping); socket.on('typing:stop',offTyping); socket.on('user:presence',presence); socket.on('message:read',read); socket.on('message:deleted',deleted); socket.on('message:error',socketError); socket.on('conversation:error',socketError);
     if(socket.connected)connect();
-    return()=>{socket.off('connect',connect);socket.off('connect_error',reconnecting);socket.off('disconnect',disconnected);socket.off('message:new',incoming);socket.off('typing:start',onTyping);socket.off('typing:stop',offTyping);socket.off('user:presence',presence);socket.off('message:read',read);socket.off('message:deleted',deleted);socket.off('message:error',socketError);socket.off('conversation:error',socketError);socket.disconnect();socketRef.current=null;clearTimeout(typingTimer.current);};
-  },[user,loadConversations]);
+    return()=>{socket.off('connect',connect);socket.off('connect_error',reconnecting);socket.off('disconnect',disconnected);socket.off('message:new',incoming);socket.off('typing:start',onTyping);socket.off('typing:stop',offTyping);socket.off('user:presence',presence);socket.off('message:read',read);socket.off('message:deleted',deleted);socket.off('message:error',socketError);socket.off('conversation:error',socketError);socket.disconnect();socketRef.current=null;joinedRoomsRef.current.clear();pendingJoinsRef.current.clear();incomingMessageRef.current=null;clearTimeout(typingTimer.current);};
+  },[user,loadConversations,joinLoadedConversations]);
 
   useEffect(() => { if(messages.length) tailRef.current?.scrollIntoView({behavior:'smooth',block:'end'}); },[messages.length,active]);
   async function sendMessage(event) {
@@ -128,9 +195,15 @@ export default function ChatPage() {
     setText(''); setMessageError(''); setShowEmoji(false); socketRef.current?.emit('typing:stop',{conversationId:idOf(active)});
     if(socketRef.current?.connected) {
       const clientMessageId=globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(16).slice(2)}`;
-      socketRef.current.emit('message:send',{conversationId:idOf(active),text:value,clientMessageId},ack=>{if(!ack?.success){setText(value);setMessageError(ack?.message||'Message could not be sent.');}});
+      socketDebug('message:send:requested');
+      socketRef.current.timeout(10000).emit('message:send',{conversationId:idOf(active),text:value,clientMessageId},(timeoutError,ack)=>{
+        if(timeoutError) { socketDebug('message:send:ack-timeout'); setText(value); setMessageError('Message delivery could not be confirmed. Please check the conversation before retrying.'); return; }
+        if(!ack?.success) { socketDebug('message:send:rejected',{code:ack?.code||'UNKNOWN'}); setText(value); setMessageError(ack?.message||'Message could not be sent.'); return; }
+        socketDebug('message:send:acknowledged');
+        if(ack.data) incomingMessageRef.current?.(ack.data);
+      });
     } else {
-      try { const response=await api(`/conversations/${idOf(active)}/messages`,json('POST',{text:value})); const message=response.data.message; setMessages(previous=>previous.some(item=>idOf(item)===idOf(message))?previous:[...previous,message]); }
+      try { const response=await api(`/conversations/${idOf(active)}/messages`,json('POST',{text:value})); const message=response.data.message; incomingMessageRef.current?.({conversationId:idOf(active),message}); }
       catch(error){setText(value);setMessageError(error.message);}
     }
   }
